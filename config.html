@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学校配置管理</title>
+<style>
+:root {
+  --primary: #6C63FF;
+  --primary-light: #EEF2FF;
+  --success: #10B981;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --bg: #F8FAFF;
+  --card: #fff;
+  --text: #1E1B4B;
+  --text-light: #6B7280;
+  --border: #E5E7EB;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+.header {
+  background: linear-gradient(135deg, #6C63FF, #A78BFA);
+  color: #fff; padding: 24px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header h1 { font-size: 20px; font-weight: 700; }
+.header a { color: rgba(255,255,255,0.8); font-size: 13px; text-decoration: none; }
+.header a:hover { color: #fff; }
+
+.container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+
+/* 提示横幅 */
+.notice {
+  background: #FEF9C3; border: 1px solid #FDE047;
+  border-radius: 12px; padding: 12px 16px;
+  font-size: 13px; color: #713F12; line-height: 1.7; margin-bottom: 20px;
+}
+
+/* 添加学校 */
+.add-school {
+  background: var(--card); border-radius: 16px; padding: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 20px;
+}
+.add-school h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+.add-school input {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: 10px; font-size: 14px; outline: none; margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.add-school input:focus { border-color: var(--primary); }
+.add-school .btn-row { display: flex; gap: 8px; }
+
+.btn {
+  padding: 8px 18px; border: none; border-radius: 10px;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: #5B52E0; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #059669; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #DC2626; }
+.btn-gray { background: var(--border); color: var(--text); }
+.btn-gray:hover { background: #D1D5DB; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* 学校卡片 */
+.school-card {
+  background: var(--card); border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 16px;
+  overflow: hidden;
+}
+.school-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  background: #FAFBFF;
+}
+.school-name { font-size: 16px; font-weight: 700; color: var(--primary); }
+.school-actions { display: flex; gap: 6px; }
+
+/* 年级区块 */
+.grade-section { padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.grade-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0;
+}
+.grade-name { font-size: 14px; font-weight: 600; min-width: 60px; color: var(--text); }
+.grade-classes { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* 班级标签 */
+.class-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--primary-light); color: var(--primary);
+  border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 600;
+}
+.class-tag .del {
+  cursor: pointer; font-size: 14px; line-height: 1; color: var(--primary);
+  opacity: 0.5; transition: opacity 0.2s;
+}
+.class-tag .del:hover { opacity: 1; color: var(--danger); }
+
+/* 添加行 */
+.add-row {
+  display: flex; align-items: center; gap: 8px; padding: 10px 20px 16px;
+  flex-wrap: wrap;
+}
+.add-row label { font-size: 13px; color: var(--text-light); }
+.add-row input {
+  padding: 7px 12px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 13px; outline: none;
+  transition: border-color 0.2s;
+}
+.add-row input:focus { border-color: var(--primary); }
+.add-row select {
+  padding: 7px 10px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 13px; outline: none;
+  background: #fff;
+}
+.add-row select:focus { border-color: var(--primary); }
+
+/* 已有班级列表 */
+.existing-classes { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 16px; }
+
+/* 空状态 */
+.empty { text-align: center; padding: 60px 20px; color: var(--text-light); font-size: 14px; }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+/* 底部保存提示 */
+.save-hint {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--text); color: #fff;
+  padding: 10px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  opacity: 0; transform: translateY(10px);
+  transition: all 0.3s;
+}
+.save-hint.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🏫 学校配置管理</h1>
+    <p style="font-size:13px;opacity:0.8;margin-top:4px">管理学校、年级、班级数据</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <a href="home.html">← 返回首页</a>
+    <a href="admin.html">📊 看板</a>
+    <a href="index.html">📝 评估</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="notice">
+    💡 <strong>配置说明：</strong>在此添加学校（含城市）、年级和班级后，学生在答题时可以直接从下拉菜单中选择，不需要手动输入。请先添加学校和城市，再为每个学校添加年级和班级。
+  </div>
+
+  <!-- 添加学校 -->
+  <div class="add-school">
+    <h3>➕ 添加新学校</h3>
+    <input type="text" id="inp-city-name" placeholder="所属城市，如：杭州" maxlength="20" style="margin-bottom:8px">
+    <input type="text" id="inp-school-name" placeholder="学校名称，如：实验中学" maxlength="30">
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="addSchool()">添加学校</button>
+    </div>
+  </div>
+
+  <!-- 学校列表 -->
+  <div id="school-list"></div>
+
+</div>
+
+<!-- 保存提示 -->
+<div class="save-hint" id="save-hint">✅ 配置已保存</div>
+
+<script>
+// ===== 默认配置（首次使用）====
+const DEFAULT_CONFIG = {
+  schools: [
+    {
+      city: '杭州',
+      name: '第一小学',
+      grades: [
+        { name: '一年级', classes: ['1班','2班','3班','4班'] },
+        { name: '二年级', classes: ['1班','2班','3班','4班'] },
+        { name: '三年级', classes: ['1班','2班','3班','4班'] },
+        { name: '四年级', classes: ['1班','2班','3班','4班'] },
+        { name: '五年级', classes: ['1班','2班','3班','4班'] },
+        { name: '六年级', classes: ['1班','2班','3班','4班'] }
+      ]
+    },
+    {
+      city: '杭州',
+      name: '第二中学',
+      grades: [
+        { name: '初一', classes: ['1班','2班','3班','4班','5班'] },
+        { name: '初二', classes: ['1班','2班','3班','4班','5班'] },
+        { name: '初三', classes: ['1班','2班','3班','4班','5班'] }
+      ]
+    },
+    {
+      city: '宁波',
+      name: '第三完全中学',
+      grades: [
+        { name: '高一', classes: ['1班','2班','3班','4班','5班'] },
+        { name: '高二', classes: ['1班','2班','3班','4班','5班'] },
+        { name: '高三', classes: ['1班','2班','3班','4班','5班'] }
+      ]
+    }
+  ]
+};
+
+const CONFIG_KEY = 'mh_school_config';
+var _cachedConfig = null;
+
+function getConfig() {
+  if (_cachedConfig) return _cachedConfig;
+  try {
+    var raw = localStorage.getItem(CONFIG_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    _cachedConfig = JSON.parse(raw);
+    return _cachedConfig;
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_CONFIG)); }
+}
+
+// 异步加载配置（云端优先）
+async function loadConfig() {
+  if (USE_CLOUD && supabase) {
+    var cloudCfg = await getConfigCloud();
+    if (cloudCfg && cloudCfg.schools && cloudCfg.schools.length) {
+      _cachedConfig = cloudCfg;
+      saveConfigLocal(cloudCfg);
+      return cloudCfg;
+    }
+  }
+  var localCfg = getConfig();
+  _cachedConfig = localCfg;
+  return localCfg;
+}
+
+function saveConfig(cfg) {
+  _cachedConfig = cfg;
+  saveConfigLocal(cfg);
+  saveConfigCloud(cfg); // 异步同步到云端
+  showHint();
+}
+
+function showHint() {
+  var el = document.getElementById('save-hint');
+  el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); }, 2000);
+}
+
+// ===== 添加学校 =====
+function addSchool() {
+  var city = document.getElementById('inp-city-name').value.trim();
+  var name = document.getElementById('inp-school-name').value.trim();
+  if (!name) { alert('请输入学校名称'); return; }
+  if (!city) { alert('请输入所属城市'); return; }
+  var cfg = getConfig();
+  if (cfg.schools.some(function(s){ return s.name === name; })) {
+    alert('该校已存在'); return;
+  }
+  cfg.schools.push({ city: city, name: name, grades: [] });
+  saveConfig(cfg);
+  document.getElementById('inp-city-name').value = '';
+  document.getElementById('inp-school-name').value = '';
+  render();
+}
+
+// ===== 删除学校 =====
+function deleteSchool(idx) {
+  if (!confirm('确认删除该学校？')) return;
+  var cfg = getConfig();
+  cfg.schools.splice(idx, 1);
+  saveConfig(cfg);
+  render();
+}
+
+// ===== 添加年级 =====
+function addGrade(schoolIdx) {
+  var inp = document.getElementById('inp-grade-' + schoolIdx);
+  var name = inp.value.trim();
+  if (!name) { alert('请输入年级名称'); return; }
+  var cfg = getConfig();
+  if (cfg.schools[schoolIdx].grades.some(function(g){ return g.name === name; })) {
+    alert('该年级已存在'); return;
+  }
+  cfg.schools[schoolIdx].grades.push({ name: name, classes: [] });
+  saveConfig(cfg);
+  inp.value = '';
+  render();
+}
+
+// ===== 删除年级 =====
+function deleteGrade(schoolIdx, gradeIdx) {
+  if (!confirm('确认删除该年级？')) return;
+  var cfg = getConfig();
+  cfg.schools[schoolIdx].grades.splice(gradeIdx, 1);
+  saveConfig(cfg);
+  render();
+}
+
+// ===== 添加班级 =====
+function addClass(schoolIdx, gradeIdx) {
+  var name = document.getElementById('inp-class-' + schoolIdx + '-' + gradeIdx).value.trim();
+  if (!name) { alert('请输入班级名称'); return; }
+  var cfg = getConfig();
+  if (cfg.schools[schoolIdx].grades[gradeIdx].classes.includes(name)) {
+    alert('该班级已存在'); return;
+  }
+  cfg.schools[schoolIdx].grades[gradeIdx].classes.push(name);
+  saveConfig(cfg);
+  document.getElementById('inp-class-' + schoolIdx + '-' + gradeIdx).value = '';
+  render();
+}
+
+// ===== 删除班级 =====
+function deleteClass(schoolIdx, gradeIdx, classIdx) {
+  var cfg = getConfig();
+  cfg.schools[schoolIdx].grades[gradeIdx].classes.splice(classIdx, 1);
+  saveConfig(cfg);
+  render();
+}
+
+// ===== 渲染列表 =====
+function render(cfg) {
+  if (!cfg) cfg = getConfig();
+  var list = document.getElementById('school-list');
+
+  if (!cfg.schools.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">🏫</div>暂无学校，请在上方添加</div>';
+    return;
+  }
+
+  list.innerHTML = cfg.schools.map(function(school, si) {
+    var gradeRows = school.grades.map(function(grade, gi) {
+      var classTags = grade.classes.map(function(cls, ci) {
+        return '<span class="class-tag">' + cls + '<span class="del" onclick="deleteClass('+si+','+gi+','+ci+')">×</span></span>';
+      }).join('');
+
+      return '<div class="grade-row">' +
+        '<div class="grade-name">' + grade.name + '</div>' +
+        '<div class="grade-classes">' +
+          (classTags || '<span style="font-size:12px;color:#9CA3AF">暂无班级</span>') +
+        '</div>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteGrade('+si+','+gi+')">删年级</button>' +
+      '</div>' +
+      '<div class="existing-classes"></div>';
+    }).join('');
+
+    return '<div class="school-card">' +
+      '<div class="school-header">' +
+        '<div class="school-name">🏫 ' + school.city + ' · ' + school.name + '</div>' +
+        '<div class="school-actions">' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteSchool('+si+')">删除学校</button>' +
+        '</div>' +
+      '</div>' +
+      (school.grades.length ? '' : '<div style="padding:16px 20px;color:#9CA3AF;font-size:13px">暂无年级，请添加</div>') +
+      '<div class="grade-section">' + gradeRows + '</div>' +
+      '<div class="add-row">' +
+        '<label>添加年级：</label>' +
+        '<input type="text" id="inp-grade-'+si+'" placeholder="如：初一" style="width:100px">' +
+        '<button class="btn btn-primary btn-sm" onclick="addGrade('+si+')">添加</button>' +
+        '<span style="color:#9CA3AF;font-size:12px;margin-left:8px">添加后需再添加班级</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  // 班级添加行单独渲染
+  cfg.schools.forEach(function(school, si) {
+    school.grades.forEach(function(grade, gi) {
+      var addRow = document.createElement('div');
+      addRow.className = 'add-row';
+      addRow.innerHTML = '<label>添加班级：</label>' +
+        '<input type="text" id="inp-class-'+si+'-'+gi+'" placeholder="如：1班">' +
+        '<button class="btn btn-success btn-sm" onclick="addClass('+si+','+gi+')">添加</button>' +
+        '<span style="color:#9CA3AF;font-size:12px">' + grade.name + ' - ' + school.name + '</span>';
+      var card = list.querySelectorAll('.school-card')[si];
+      if (card) {
+        var sec = card.querySelector('.grade-section');
+        if (sec) {
+          var rows = sec.querySelectorAll('.grade-row');
+          if (rows[gi]) {
+            var placeholder = rows[gi].nextSibling;
+            if (placeholder && placeholder.classList && placeholder.classList.contains('existing-classes')) {
+              placeholder.appendChild(addRow);
+            } else {
+              rows[gi].parentNode.insertBefore(addRow, rows[gi].nextSibling);
+            }
+          }
+        }
+      }
+    });
+  });
+}
+
+// 页面加载时异步获取最新配置
+loadConfig().then(function(cfg) {
+  render(cfg || getConfig());
+});
+</script>
+<!-- Supabase 云端支持 -->
+<script src="supabase-config.js"></script>
+</body>
+</html>

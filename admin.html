@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心理健康评估 · 管理看板</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:#F0F4FB;color:#1E1B4B;min-height:100vh}
+
+/* 合规横幅 */
+.banner{background:linear-gradient(90deg,#FEF9C3,#FEF08A);border-bottom:2px solid #EAB308;padding:10px 24px;font-size:13px;color:#713F12;display:flex;align-items:center;gap:8px}
+
+/* 整体布局 */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:210px;background:linear-gradient(180deg,#1E1B4B,#312E81);flex-shrink:0;position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:50}
+.sidebar-brand{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:center}
+.sidebar-brand .icon{font-size:32px;margin-bottom:6px}
+.sidebar-brand h1{font-size:13px;color:#fff;font-weight:700}
+.sidebar-brand p{font-size:11px;color:rgba(255,255,255,0.45);margin-top:2px}
+.sidebar-nav{flex:1;padding:10px 0}
+.nav{color:rgba(255,255,255,0.6);padding:10px 16px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:8px;border-left:3px solid transparent;transition:all 0.15s;border-radius:0}
+.nav:hover{color:#fff;background:rgba(255,255,255,0.07)}
+.nav.active{color:#fff;background:rgba(108,99,255,0.3);border-left-color:#6C63FF}
+.nav .icon{font-size:15px;width:18px;text-align:center}
+.sidebar-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.1)}
+.sidebar-foot p{font-size:11px;color:rgba(255,255,255,0.35);line-height:1.8}
+
+/* 主内容 */
+.main{margin-left:210px;flex:1;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid #E5E7EB;padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.topbar h2{font-size:17px;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.badge{background:#EEF0FF;color:#6C63FF;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.btn{background:#6C63FF;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;transition:opacity 0.15s}
+.btn:hover{opacity:0.88}
+.btn.gray{background:#6B7280}
+.btn.danger{background:#EF4444}
+
+.content{padding:20px 28px;flex:1}
+
+/* 区块 */
+.section{display:none}
+.section.active{display:block}
+.block{background:#fff;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.block-title{font-size:14px;font-weight:700;margin-bottom:16px;color:#1E1B4B;display:flex;align-items:center;gap:6px}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.kpi-icon{font-size:22px;margin-bottom:8px}
+.kpi-lbl{font-size:12px;color:#9CA3AF;font-weight:500;margin-bottom:4px}
+.kpi-val{font-size:30px;font-weight:800;line-height:1}
+.kpi-sub{font-size:11px;color:#9CA3AF;margin-top:4px}
+
+/* 图表网格 */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:800px){.chart-grid{grid-template-columns:1fr}}
+.chart-full{grid-column:1/-1}
+.chart{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.chart h3{font-size:14px;font-weight:700;margin-bottom:14px;color:#1E1B4B}
+.chart-canvas{position:relative}
+
+/* 维度卡片 */
+.dim-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:900px){.dim-grid{grid-template-columns:repeat(3,1fr)}}
+.dim-card{background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.dim-name{font-size:11px;color:#9CA3AF;margin-bottom:6px}
+.dim-val{font-size:24px;font-weight:800;line-height:1}
+.dim-max{font-size:10px;color:#9CA3AF;margin-top:3px}
+.dim-bar{height:4px;background:#F3F4F6;border-radius:2px;margin-top:8px;overflow:hidden}
+.dim-fill{height:100%;border-radius:2px}
+
+/* 筛选 */
+.filter{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,0.06);flex-wrap:wrap}
+.filter label{font-size:13px;color:#6B7280}
+.filter select{padding:5px 10px;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;background:#F9FAFB;outline:none;color:#1E1B4B;cursor:pointer}
+.filter select:focus{border-color:#6C63FF}
+
+/* 隐私提示 */
+.notice{background:#FEF9C3;border:1px solid #FDE047;border-radius:10px;padding:12px 16px;font-size:13px;color:#713F12;line-height:1.7;margin-bottom:16px}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th{background:#F8FAFF;padding:10px 14px;text-align:left;font-size:12px;color:#9CA3AF;font-weight:600;border-bottom:1px solid #E5E7EB;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid #F3F4F6;color:#1E1B4B}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFF}
+.empty{text-align:center;padding:50px;color:#9CA3AF}
+.empty-icon{font-size:40px;margin-bottom:10px}
+
+/* 关怀 */
+.care-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.care-card h4{font-size:13px;font-weight:700;margin-bottom:6px}
+.care-card p{font-size:12px;color:#9CA3AF;margin-bottom:10px;line-height:1.5}
+.care-meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:8px;font-size:11px;font-weight:600}
+.tag-red{background:#FEE2E2;color:#991B1B}
+.tag-yellow{background:#FEF3C7;color:#92400E}
+.tag-green{background:#D1FAE5;color:#065F46}
+.tag-blue{background:#DBEAFE;color:#1E40AF}
+.trend-up{color:#EF4444;font-size:12px;font-weight:600}
+.trend-down{color:#10B981;font-size:12px;font-weight:600}
+.trend-flat{color:#9CA3AF;font-size:12px}
+
+/* 雷达图图例色块 */
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#6B7280}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- 合规横幅 -->
+<div class="banner">
+  ⚠️ <strong>合规提醒：</strong>数据仅用于班级心理健康统计分析，<strong>严禁用于保险核保、理赔或个体评价</strong>。
+</div>
+
+<!-- 整体布局 -->
+<div class="layout">
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="icon">🌱</div>
+      <h1>心理评估系统</h1>
+      <p>教师管理看板</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav active" onclick="switchTab('overview')" id="nav-overview">
+        <span class="icon">📊</span> 数据总览
+      </div>
+      <div class="nav" onclick="switchTab('analysis')" id="nav-analysis">
+        <span class="icon">🔍</span> 维度分析
+      </div>
+      <div class="nav" onclick="switchTab('records')" id="nav-records">
+        <span class="icon">📋</span> 统计记录
+      </div>
+      <div class="nav" onclick="switchTab('concern')" id="nav-concern">
+        <span class="icon">💛</span> 关怀建议
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.1);margin:6px 0"></div>
+      <div class="nav" onclick="window.open('config.html','_blank')" style="color:rgba(255,255,255,0.5)">
+        <span class="icon">⚙️</span> 学校配置
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <p>🔒 数据仅本地存储</p>
+      <p>⚠️ 勿用于商业目的</p>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <div class="main">
+    <div class="topbar">
+      <h2 id="tab-title">📊 数据总览</h2>
+      <div class="topbar-right">
+        <span class="badge" id="total-badge">共 0 条</span>
+        <button class="btn gray" onclick="exportCSV()">📥 导出CSV</button>
+        <button class="btn" onclick="exportReport()">📄 导出班级报告</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== 数据总览 ===== -->
+      <div id="section-overview" class="section active">
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-icon">👥</div>
+            <div class="kpi-lbl">参与人次</div>
+            <div class="kpi-val" id="kpi-total" style="color:#6C63FF">0</div>
+            <div class="kpi-sub">累计完成评估</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon">📈</div>
+            <div class="kpi-lbl">平均得分</div>
+            <div class="kpi-val" id="kpi-avg" style="color:#43B89C">—</div>
+            <div class="kpi-sub">满分 40 分</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-lbl">良好+正常</div>
+            <div class="kpi-val" id="kpi-good" style="color:#10B981">—</div>
+            <div class="kpi-sub">总分 ≥ 26</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon">💛</div>
+            <div class="kpi-lbl">建议关怀</div>
+            <div class="kpi-val" id="kpi-care" style="color:#EF4444">—</div>
+            <div class="kpi-sub">总分 &lt; 18</div>
+          </div>
+        </div>
+
+        <!-- 图表行1：分布+性别 -->
+        <div class="chart-grid">
+          <div class="chart">
+            <h3>📊 心理健康状态分布</h3>
+            <div class="chart-canvas" id="chart-level"></div>
+          </div>
+          <div class="chart">
+            <h3>🚻 性别平均分对比</h3>
+            <div class="chart-canvas" id="chart-gender"></div>
+          </div>
+        </div>
+
+        <!-- 图表行2：班级对比 -->
+        <div class="chart-grid">
+          <div class="chart chart-full">
+            <h3>🏫 各班级平均分对比</h3>
+            <div class="chart-canvas" id="chart-class"></div>
+          </div>
+        </div>
+
+        <!-- 图表行3：时间趋势 -->
+        <div class="chart-grid">
+          <div class="chart chart-full">
+            <h3>📅 评估量趋势（近30天）</h3>
+            <div class="chart-canvas" id="chart-trend"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== 维度分析 ===== -->
+      <div id="section-analysis" class="section">
+
+        <div class="dim-grid" id="dim-cards"></div>
+
+        <div class="chart-grid">
+          <div class="chart chart-full">
+            <h3>📊 各维度平均得分对比</h3>
+            <div class="chart-canvas" id="chart-dim-bar"></div>
+          </div>
+          <div class="chart chart-full">
+            <h3>🕸️ 维度雷达图</h3>
+            <div class="chart-canvas" id="chart-dim-radar"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== 统计记录 ===== -->
+      <div id="section-records" class="section">
+
+        <div class="notice">⚠️ <strong>隐私说明：</strong>以下仅展示班级聚合数据（≥5人），不呈现任何个人可识别信息。</div>
+
+        <div class="filter">
+          <label>城市：</label>
+          <select id="f-city" onchange="onCityFilterChange()"><option value="">全部</option></select>
+          <label>学校：</label>
+          <select id="f-school" onchange="renderRecords()"><option value="">全部</option></select>
+          <label>年级：</label>
+          <select id="f-grade" onchange="renderRecords()"><option value="">全部</option></select>
+          <label>班级：</label>
+          <select id="f-class" onchange="renderRecords()"><option value="">全部</option></select>
+          <label>评级：</label>
+          <select id="f-level" onchange="renderRecords()"><option value="">全部</option></select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>城市</th><th>学校</th><th>班级</th><th>人次</th><th>平均分</th>
+                <th>良好+正常</th><th>需关注</th><th>建议关怀</th><th>趋势</th>
+              </tr>
+            </thead>
+            <tbody id="records-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="records-empty" style="display:none">
+          <div class="empty-icon">📭</div>
+          <div>暂无符合条件的数据</div>
+        </div>
+
+      </div>
+
+      <!-- ===== 关怀建议 ===== -->
+      <div id="section-concern" class="section">
+
+        <div class="notice">💡 <strong>关怀原则：</strong>以下信息仅供教师参考，请以关怀和支持的态度与学生沟通，请勿标签化或批评。具体建议请联系学校心理辅导老师共同制定。</div>
+
+        <div class="filter">
+          <label>城市：</label>
+          <select id="f-care-city" onchange="renderConcern()"><option value="">全部</option></select>
+          <label>学校：</label>
+          <select id="f-care-school" onchange="renderConcern()"><option value="">全部</option></select>
+          <label>班级：</label>
+          <select id="f-care-class" onchange="renderConcern()"><option value="">全部</option></select>
+        </div>
+
+        <div id="concern-high"></div>
+        <div id="concern-moderate"></div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 常量配置 =====
+const DIMS = ['情绪调适','人际支持','学习状态','自我认同','身心状态','应对能力'];
+const DIM_COLORS = {
+  '情绪调适':'#6C63FF','人际支持':'#43B89C','学习状态':'#F59E0B',
+  '自我认同':'#EC4899','身心状态':'#3B82F6','应对资源':'#10B981'
+};
+const LEVEL_COLORS = {
+  '状态良好':'#10B981','状态正常':'#3B82F6',
+  '需要关注':'#F59E0B','建议关怀':'#EF4444'
+};
+const LEVEL_LABELS = {'状态良好':'良好','状态正常':'正常','需要关注':'关注','建议关怀':'关怀'};
+
+// ===== 数据读取 =====
+var _cachedRecords = null;
+
+// 异步获取记录（云端优先，本地兜底）
+async function loadRecords() {
+  if (USE_CLOUD && supabase) {
+    var cloudData = await getRecordsCloud();
+    if (cloudData && cloudData.length) {
+      _cachedRecords = cloudData;
+      return cloudData;
+    }
+  }
+  var localData = getRecordsLocal();
+  _cachedRecords = localData;
+  return localData;
+}
+
+function getRecords() {
+  return _cachedRecords || getRecordsLocal();
+}
+
+function avg(arr) {
+  if (!arr || !arr.length) return 0;
+  return (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1);
+}
+
+// ===== 纯手绘柱状图（无依赖）=====
+function drawBarChart(canvasId, labels, values, colors, maxVal, horiz) {
+  var el = document.getElementById(canvasId);
+  el.innerHTML = '';
+  var W = el.clientWidth || 500;
+  var H = 220;
+  var barH = horiz ? (H - 40) / labels.length : 36;
+  var barGap = 8;
+  var labelW = horiz ? 70 : 60;
+  var valW = 40;
+
+  var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.setAttribute('style','display:block;width:100%;height:auto;font-family:inherit');
+
+  // 背景网格
+  var gridH = horiz ? (H - 30) / labels.length : H - 30;
+  for (var g=0; g<=4; g++) {
+    var gx = horiz ? labelW + (W - labelW - valW) * g / 4 : labelW + (W - labelW - valW) * g / 4;
+    var gy = horiz ? (H - 30) * g / 4 : H - 30 - (H - 30) * g / 4;
+    var line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    if (horiz) {
+      line.setAttribute('x1', gx); line.setAttribute('y1', 0);
+      line.setAttribute('x2', gx); line.setAttribute('y2', H - 30);
+    } else {
+      line.setAttribute('x1', labelW); line.setAttribute('y1', gy);
+      line.setAttribute('x2', W); line.setAttribute('y2', gy);
+    }
+    line.setAttribute('stroke','#F1F5F9'); line.setAttribute('stroke-width','1');
+    svg.appendChild(line);
+
+    var txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    if (horiz) {
+      txt.setAttribute('x', gx); txt.setAttribute('y', H - 8);
+      txt.setAttribute('text-anchor','middle'); txt.textContent = (maxVal * g / 4).toFixed(0);
+    } else {
+      txt.setAttribute('x', labelW - 4); txt.setAttribute('y', gy + 4);
+      txt.setAttribute('text-anchor','end'); txt.textContent = (maxVal * (4-g) / 4).toFixed(0);
+    }
+    txt.setAttribute('fill','#9CA3AF'); txt.setAttribute('font-size','11');
+    svg.appendChild(txt);
+  }
+
+  // 柱状
+  labels.forEach(function(lab, i) {
+    var val = parseFloat(values[i]) || 0;
+    var pct = Math.min(1, val / maxVal);
+    var barW = horiz ? pct * (W - labelW - valW) : (W - labelW - valW - barGap * (labels.length - 1)) / labels.length;
+    var bx = horiz ? labelW : labelW + i * (barW + barGap);
+    var by = horiz ? i * gridH + 2 : (H - 30) * (1 - pct);
+    var bh = horiz ? gridH - 4 : pct * (H - 30);
+    var col = colors[i] || '#6C63FF';
+
+    // 标签
+    var lt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    if (horiz) {
+      lt.setAttribute('x', labelW - 6); lt.setAttribute('y', by + bh / 2 + 4);
+      lt.setAttribute('text-anchor','end');
+    } else {
+      lt.setAttribute('x', bx + barW / 2); lt.setAttribute('y', H - 8);
+      lt.setAttribute('text-anchor','middle');
+    }
+    lt.setAttribute('fill','#6B7280'); lt.setAttribute('font-size','11');
+    lt.textContent = lab.length > 5 ? lab.substring(0,5) : lab;
+    svg.appendChild(lt);
+
+    // 柱子
+    var rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x', bx); rect.setAttribute('y', by);
+    rect.setAttribute('width', Math.max(barW, 1)); rect.setAttribute('height', Math.max(bh, 1));
+    rect.setAttribute('fill', col); rect.setAttribute('rx','5');
+    svg.appendChild(rect);
+
+    // 数值
+    var vt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    if (horiz) {
+      vt.setAttribute('x', bx + pct * (W - labelW - valW) + 4); vt.setAttribute('y', by + bh / 2 + 4);
+      vt.setAttribute('text-anchor','start');
+    } else {
+      vt.setAttribute('x', bx + barW / 2); vt.setAttribute('y', Math.max(by - 5, 12));
+      vt.setAttribute('text-anchor','middle');
+    }
+    vt.setAttribute('fill', col); vt.setAttribute('font-size','12'); vt.setAttribute('font-weight','700');
+    vt.textContent = val.toFixed(1);
+    svg.appendChild(vt);
+  });
+
+  el.appendChild(svg);
+}
+
+// ===== 环形饼图 =====
+// 改为简单的条形分段图替代饼图
+function drawDonutChart(canvasId, data) {
+  var el = document.getElementById(canvasId);
+  el.innerHTML = '';
+  var total = Object.values(data).reduce(function(s,v){return s+v;},0);
+  if (total === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:60px;color:#9CA3AF;font-size:14px">暂无数据</div>';
+    return;
+  }
+
+  var W = el.clientWidth || 400;
+  var H = 220;
+  var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.setAttribute('style','display:block;width:100%;height:auto');
+
+  // 分段条形图替代饼图
+  var barY = 30, barH = 28, gap = 40;
+  var keys = Object.keys(data);
+  var vals = keys.map(function(k){return data[k];});
+  var sum = vals.reduce(function(s,v){return s+v;},0);
+
+  keys.forEach(function(key, i) {
+    var v = data[key];
+    var pct = v / sum;
+    var col = LEVEL_COLORS[key] || '#9CA3AF';
+    var barX = 80;
+    var barW = (W - 100) * pct;
+
+    // 颜色块
+    var r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x', barX); r.setAttribute('y', barY + i * gap);
+    r.setAttribute('width', Math.max(barW, 2)); r.setAttribute('height', barH);
+    r.setAttribute('fill', col); r.setAttribute('rx','5');
+    svg.appendChild(r);
+
+    // 标签
+    var lt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lt.setAttribute('x', 6); lt.setAttribute('y', barY + i * gap + 17);
+    lt.setAttribute('font-size','12'); lt.setAttribute('fill','#374151'); lt.setAttribute('font-weight','600');
+    lt.textContent = LEVEL_LABELS[key] || key;
+    svg.appendChild(lt);
+
+    // 数值
+    var vt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    vt.setAttribute('x', barX + barW + 6); vt.setAttribute('y', barY + i * gap + 17);
+    vt.setAttribute('font-size','12'); vt.setAttribute('fill','#6B7280'); vt.setAttribute('font-weight','600');
+    vt.textContent = v + '人 (' + (pct * 100).toFixed(0) + '%)';
+    svg.appendChild(vt);
+  });
+
+  el.appendChild(svg);
+}
+
+// ===== 折线图 =====
+function drawLineChart(canvasId, labels, values, color) {
+  var el = document.getElementById(canvasId);
+  el.innerHTML = '';
+  var W = el.clientWidth || 600;
+  var H = 220;
+  var padL = 40, padR = 20, padT = 20, padB = 30;
+  var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.setAttribute('style','display:block;width:100%;height:auto');
+
+  var vals = values.map(function(v){return parseFloat(v)||0;});
+  var maxV = Math.max.apply(null, vals.concat([1]));
+  var plotW = W - padL - padR;
+  var plotH = H - padT - padB;
+
+  // 网格
+  for (var g=0; g<=4; g++) {
+    var gy = padT + plotH * g / 4;
+    var line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', padL); line.setAttribute('y1', gy);
+    line.setAttribute('x2', W - padR); line.setAttribute('y2', gy);
+    line.setAttribute('stroke','#F1F5F9'); line.setAttribute('stroke-width','1');
+    svg.appendChild(line);
+
+    var txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x', padL - 6); txt.setAttribute('y', gy + 4);
+    txt.setAttribute('text-anchor','end'); txt.setAttribute('fill','#9CA3AF'); txt.setAttribute('font-size','11');
+    txt.textContent = (maxV * (4-g) / 4).toFixed(0);
+    svg.appendChild(txt);
+  }
+
+  if (labels.length > 0) {
+    // X轴标签
+    labels.forEach(function(lab, i) {
+      var gx = padL + plotW * i / (labels.length - 1 || 1);
+      var txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+      txt.setAttribute('x', gx); txt.setAttribute('y', H - 8);
+      txt.setAttribute('text-anchor','middle'); txt.setAttribute('fill','#9CA3AF'); txt.setAttribute('font-size','11');
+      txt.textContent = lab;
+      svg.appendChild(txt);
+    });
+
+    // 折线
+    var pts = vals.map(function(v, i) {
+      return [padL + plotW * i / (labels.length - 1 || 1), padT + plotH * (1 - v / maxV)];
+    });
+
+    var poly = document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    var ptStr = pts.map(function(p){return p.join(',');}).join(' ');
+    poly.setAttribute('points', ptStr);
+    poly.setAttribute('fill','none');
+    poly.setAttribute('stroke', color);
+    poly.setAttribute('stroke-width','2.5');
+    poly.setAttribute('stroke-linejoin','round');
+    svg.appendChild(poly);
+
+    // 数据点
+    pts.forEach(function(p, i) {
+      var dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]);
+      dot.setAttribute('r', 4); dot.setAttribute('fill', color);
+      svg.appendChild(dot);
+    });
+  }
+
+  el.appendChild(svg);
+}
+
+// ===== 雷达图（简化版）=====
+function drawRadarChart(canvasId, labels, values, colors) {
+  var el = document.getElementById(canvasId);
+  el.innerHTML = '';
+  var W = el.clientWidth || 460;
+  var H = 300;
+  var cx = W / 2, cy = H / 2;
+  var R = Math.min(W, H) * 0.38;
+  var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.setAttribute('style','display:block;width:100%;height:auto');
+
+  var n = labels.length;
+  var maxV = 8;
+  var vals = values.map(function(v){return parseFloat(v)||0;});
+
+  // 同心多边形网格
+  for (var ring=1; ring<=4; ring++) {
+    var ringR = R * ring / 4;
+    var poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    var pts = [];
+    for (var i=0; i<n; i++) {
+      var angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      pts.push((cx + ringR * Math.cos(angle)).toFixed(1) + ',' + (cy + ringR * Math.sin(angle)).toFixed(1));
+    }
+    poly.setAttribute('points', pts.join(' '));
+    poly.setAttribute('fill','none'); poly.setAttribute('stroke','#E5E7EB'); poly.setAttribute('stroke-width','1');
+    svg.appendChild(poly);
+  }
+
+  // 轴线 + 标签
+  for (var i=0; i<n; i++) {
+    var angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    var ax = cx + R * Math.cos(angle), ay = cy + R * Math.sin(angle);
+    var line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+    line.setAttribute('x2', ax); line.setAttribute('y2', ay);
+    line.setAttribute('stroke','#E5E7EB'); line.setAttribute('stroke-width','1');
+    svg.appendChild(line);
+
+    var lx = cx + (R + 22) * Math.cos(angle);
+    var ly = cy + (R + 22) * Math.sin(angle);
+    var lt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lt.setAttribute('x', lx); lt.setAttribute('y', ly + 4);
+    lt.setAttribute('text-anchor','middle'); lt.setAttribute('font-size','12');
+    lt.setAttribute('fill','#6B7280'); lt.setAttribute('font-weight','600');
+    lt.textContent = labels[i].substring(0, 4);
+    svg.appendChild(lt);
+  }
+
+  // 数据多边形
+  var dataPoly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  var dataPts = [];
+  for (var i=0; i<n; i++) {
+    var pct = Math.min(1, vals[i] / maxV);
+    var px = cx + R * pct * Math.cos((Math.PI * 2 * i / n) - Math.PI / 2);
+    var py = cy + R * pct * Math.sin((Math.PI * 2 * i / n) - Math.PI / 2);
+    dataPts.push(px.toFixed(1) + ',' + py.toFixed(1));
+  }
+  dataPoly.setAttribute('points', dataPts.join(' '));
+  dataPoly.setAttribute('fill','rgba(108,99,255,0.15)');
+  dataPoly.setAttribute('stroke','#6C63FF'); dataPoly.setAttribute('stroke-width','2');
+  svg.appendChild(dataPoly);
+
+  // 数据点
+  for (var i=0; i<n; i++) {
+    var pct = Math.min(1, vals[i] / maxV);
+    var px = cx + R * pct * Math.cos((Math.PI * 2 * i / n) - Math.PI / 2);
+    var py = cy + R * pct * Math.sin((Math.PI * 2 * i / n) - Math.PI / 2);
+    var dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx', px); dot.setAttribute('cy', py);
+    dot.setAttribute('r', 5); dot.setAttribute('fill', colors[i] || '#6C63FF');
+    svg.appendChild(dot);
+
+    var vt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    vt.setAttribute('x', px); vt.setAttribute('y', py - 8);
+    vt.setAttribute('text-anchor','middle'); vt.setAttribute('font-size','11');
+    vt.setAttribute('fill', colors[i] || '#6C63FF'); vt.setAttribute('font-weight','700');
+    vt.textContent = vals[i].toFixed(1);
+    svg.appendChild(vt);
+  }
+
+  el.appendChild(svg);
+}
+
+// ===== 渲染总览 =====
+function renderOverview(records) {
+  var total = records.length;
+  document.getElementById('kpi-total').textContent = total;
+
+  if (!total) {
+    ['kpi-avg','kpi-good','kpi-care'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
+    return;
+  }
+
+  var scores = records.map(function(r){ return r.totalScore || 0; });
+  document.getElementById('kpi-avg').textContent = avg(scores);
+  document.getElementById('kpi-good').textContent = records.filter(function(r){ return (r.totalScore||0) >= 26; }).length;
+  document.getElementById('kpi-care').textContent = records.filter(function(r){ return (r.totalScore||0) < 18; }).length;
+
+  // 分布图
+  var dist = {};
+  Object.keys(LEVEL_COLORS).forEach(function(k){ dist[k] = 0; });
+  records.forEach(function(r){ var lv = r.level||''; if(dist[lv]!==undefined) dist[lv]++; });
+  drawDonutChart('chart-level', dist);
+
+  // 性别对比
+  var genders = ['男','女'];
+  var gData = genders.map(function(g){
+    var rs = records.filter(function(r){ return r.gender === g; });
+    return rs.length ? avg(rs.map(function(r){ return r.totalScore||0; })) : 0;
+  });
+  drawBarChart('chart-gender', genders, gData, ['#6C63FF','#EC4899'], 40);
+
+  // 班级平均分
+  var clsMap = {};
+  records.forEach(function(r){
+    var cls = r.class || '未知班级';
+    if (!clsMap[cls]) clsMap[cls] = [];
+    clsMap[cls].push(r.totalScore||0);
+  });
+  var clsKeys = Object.keys(clsMap).sort().slice(0, 12);
+  var clsVals = clsKeys.map(function(k){ return avg(clsMap[k]); });
+  var clsCols = clsVals.map(function(v,i){
+    var vv = parseFloat(v);
+    return vv >= 26 ? '#10B981' : vv >= 18 ? '#F59E0B' : '#EF4444';
+  });
+  drawBarChart('chart-class', clsKeys, clsVals, clsCols, 40);
+
+  // 趋势图
+  var days = 14;
+  var now = Date.now();
+  var dayData = {};
+  for (var d=days-1; d>=0; d--) {
+    var date = new Date(now - d*86400000);
+    var key = (date.getMonth()+1) + '/' + date.getDate();
+    dayData[key] = 0;
+  }
+  records.forEach(function(r){
+    var t = new Date(r.time||Date.now());
+    var key = (t.getMonth()+1) + '/' + t.getDate();
+    if (dayData.hasOwnProperty(key)) dayData[key]++;
+  });
+  var trendLabels = Object.keys(dayData);
+  var trendVals = trendLabels.map(function(k){ return dayData[k]; });
+  drawLineChart('chart-trend', trendLabels, trendVals, '#6C63FF');
+}
+
+// ===== 渲染维度分析 =====
+function renderAnalysis(records) {
+  var dimVals = DIMS.map(function(d){
+    var scores = records.map(function(r){ return (r.dimScores && r.dimScores[d]) || 0; }).filter(function(s){return s>0;});
+    return scores.length ? parseFloat(avg(scores)) : 0;
+  });
+  var dimColors = DIMS.map(function(d){ return DIM_COLORS[d] || '#6C63FF'; });
+
+  // 维度卡片
+  var wrap = document.getElementById('dim-cards');
+  wrap.innerHTML = '';
+  DIMS.forEach(function(d, i){
+    var pct = Math.min(100, dimVals[i] / 8 * 100);
+    var card = document.createElement('div');
+    card.className = 'dim-card';
+    card.innerHTML = '<div class="dim-name">' + d + '</div>'
+      + '<div class="dim-val" style="color:' + dimColors[i] + '">' + dimVals[i].toFixed(1) + '</div>'
+      + '<div class="dim-max">/ 8 分</div>'
+      + '<div class="dim-bar"><div class="dim-fill" style="width:' + pct + '%;background:' + dimColors[i] + '"></div></div>';
+    wrap.appendChild(card);
+  });
+
+  drawBarChart('chart-dim-bar', DIMS, dimVals, dimColors, 8);
+  drawRadarChart('chart-dim-radar', DIMS, dimVals, dimColors);
+}
+
+// ===== 城市筛选联动：切换城市时刷新学校下拉 =====
+function onCityFilterChange() {
+  var city = document.getElementById('f-city').value;
+  var schoolCfg = getSchoolConfig();
+  var records = getRecords();
+  var schoolsFromData = [...new Set(records.map(function(r){ return r.school||'未知学校'; }))];
+  var fSchool = document.getElementById('f-school');
+  fSchool.innerHTML = '<option value="">全部</option>';
+  var filtered;
+  if (city) {
+    filtered = schoolCfg.schools.filter(function(s){ return (s.city||'') === city; }).map(function(s){ return s.name; });
+  } else {
+    filtered = schoolCfg.schools.map(function(s){ return s.name; });
+  }
+  filtered = filtered.concat(schoolsFromData.filter(function(s){ return !filtered.includes(s); }));
+  filtered.forEach(function(s){ fSchool.innerHTML += '<option value="'+s+'">'+s+'</option>'; });
+  renderRecords();
+}
+
+// ===== 渲染统计记录 =====
+function renderRecords() {
+  var city = document.getElementById('f-city').value;
+  var school = document.getElementById('f-school').value;
+  var grade = document.getElementById('f-grade').value;
+  var cls = document.getElementById('f-class').value;
+  var level = document.getElementById('f-level').value;
+  var records = getRecords();
+
+  if (city) records = records.filter(function(r){ return (r.city||'') === city; });
+  if (school) records = records.filter(function(r){ return (r.school||'') === school; });
+  if (grade) records = records.filter(function(r){ return r.grade === grade; });
+  if (cls) records = records.filter(function(r){ return r.class === cls; });
+  if (level) records = records.filter(function(r){ return r.level === level; });
+
+  var agg = {};
+  records.forEach(function(r){
+    var key = (r.city||'') + '|' + (r.school||'未知学校') + '|' + (r.class||'未知');
+    if (!agg[key]) agg[key] = [];
+    agg[key].push(r);
+  });
+
+  var tbody = document.getElementById('records-body');
+  tbody.innerHTML = '';
+  var empty = document.getElementById('records-empty');
+  var keys = Object.keys(agg).sort();
+
+  if (!keys.length) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  keys.forEach(function(key, idx) {
+    var rs = agg[key];
+    if (rs.length < 1) return;
+
+    // 趋势计算
+    var sorted = rs.slice().sort(function(a,b){ return (a.id||0) - (b.id||0); });
+    var trendDelta = 0, trendLabel = '—', trendClass = 'trend-flat';
+    if (sorted.length >= 2) {
+      var half = Math.floor(sorted.length / 2);
+      var first = parseFloat(avg(sorted.slice(0, half).map(function(r){ return r.totalScore||0; })));
+      var last = parseFloat(avg(sorted.slice(half).map(function(r){ return r.totalScore||0; })));
+      trendDelta = last - first;
+      if (trendDelta < -1) { trendLabel = '↓ ' + trendDelta.toFixed(1); trendClass = 'trend-up'; }
+      else if (trendDelta > 1) { trendLabel = '↑ +' + trendDelta.toFixed(1); trendClass = 'trend-down'; }
+      else { trendLabel = '→ ' + trendDelta.toFixed(1); }
+    }
+
+    var avgScore = parseFloat(avg(rs.map(function(r){ return r.totalScore||0; })));
+    var good = rs.filter(function(r){ return (r.totalScore||0) >= 26; }).length;
+    var warn = rs.filter(function(r){ var s=r.totalScore||0; return s>=18 && s<26; }).length;
+    var care = rs.filter(function(r){ return (r.totalScore||0) < 18; }).length;
+
+    var scoreColor = avgScore >= 26 ? '#10B981' : avgScore >= 18 ? '#F59E0B' : '#EF4444';
+
+    var parts = key.split('|');
+    var cityName  = parts[0] || '';
+    var schoolName = parts[1] || '未知学校';
+    var className  = parts[2] || '未知';
+
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (idx+1) + '</td>'
+      + '<td>' + cityName + '</td>'
+      + '<td><strong>' + schoolName + '</strong></td>'
+      + '<td>' + className + '</td>'
+      + '<td>' + rs.length + '人</td>'
+      + '<td><strong style="color:' + scoreColor + '">' + avgScore + '</strong></td>'
+      + '<td><span class="tag tag-green">' + good + '人</span></td>'
+      + '<td><span class="tag tag-yellow">' + warn + '人</span></td>'
+      + '<td><span class="tag tag-red">' + care + '人</span></td>'
+      + '<td><span class="' + trendClass + '">' + trendLabel + '</span></td>';
+    tbody.appendChild(tr);
+  });
+}
+
+// ===== 渲染关怀建议 =====
+function renderConcern() {
+  var city = document.getElementById('f-care-city').value;
+  var school = document.getElementById('f-care-school').value;
+  var cls = document.getElementById('f-care-class').value;
+  var records = getRecords();
+  if (city) records = records.filter(function(r){ return (r.city||'') === city; });
+  if (school) records = records.filter(function(r){ return (r.school||'') === school; });
+  if (cls) records = records.filter(function(r){ return r.class === cls; });
+
+  var high = document.getElementById('concern-high');
+  var mod = document.getElementById('concern-moderate');
+
+  var agg = {};
+  records.forEach(function(r){
+    var key = (r.city||'') + '|' + (r.school||'未知学校') + '|' + (r.class||'未知');
+    if (!agg[key]) agg[key] = [];
+    agg[key].push(r);
+  });
+
+  var highItems = [], modItems = [];
+  var advices = {
+    '情绪调适':'建议多关注情绪变化，安排一对一谈心',
+    '人际支持':'建议开展班级团体活动，增强互助氛围',
+    '学习状态':'建议与家长沟通，适当降低学习期望',
+    '自我认同':'建议通过正向鼓励帮助建立自信',
+    '身心状态':'建议关注睡眠和饮食，必要时建议就医',
+    '应对能力':'建议引导学生发展兴趣爱好，丰富课余'
+  };
+
+  Object.keys(agg).forEach(function(key) {
+    var rs = agg[key];
+    if (rs.length < 3) return;
+    var care = rs.filter(function(r){ return (r.totalScore||0) < 18; }).length;
+    var warn = rs.filter(function(r){ var s=r.totalScore||0; return s>=18 && s<26; }).length;
+    var careRate = (care / rs.length * 100).toFixed(0);
+    var warnRate = (warn / rs.length * 100).toFixed(0);
+
+    // 找弱维度
+    var dimWeak = {};
+    DIMS.forEach(function(d){
+      var scores = rs.map(function(r){ return (r.dimScores && r.dimScores[d]) || 0; }).filter(function(s){return s>0;});
+      if (scores.length) dimWeak[d] = parseFloat(avg(scores));
+    });
+    var weakDims = Object.keys(dimWeak).sort(function(a,b){ return dimWeak[a]-dimWeak[b]; }).slice(0,2);
+    var weakHtml = weakDims.map(function(d){
+      return '<span class="tag" style="background:#EEF0FF;color:#6C63FF">' + d + ' ' + dimWeak[d].toFixed(1) + '</span>';
+    }).join(' ');
+
+    var itemParts = key.split('|');
+    var itemCity = itemParts[0] || '';
+    var itemSchool = itemParts[1] || '未知学校';
+    var itemClass = itemParts[2] || '未知';
+    var itemLabel = (itemCity ? itemCity + ' · ' : '') + itemSchool + ' · ' + itemClass;
+    var itemHtml = '<div class="care-card"><h4>🏫 ' + itemLabel + '</h4>'
+      + '<p>' + rs.length + '人参评，建议关怀 ' + care + '人（' + careRate + '%），需关注 ' + warn + '人（' + warnRate + '%）'
+      + (weakDims.length ? '<br>较弱维度：' + weakDims.join('、') : '') + '</p>'
+      + '<div class="care-meta">' + weakHtml + '</div>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6B7280">💡 ' + (advices[weakDims[0]] || '建议持续关注学生心理状态') + '</div>'
+      + '</div>';
+
+    if (careRate >= 15) highItems.push(itemHtml);
+    else if (warnRate >= 20) modItems.push(itemHtml);
+  });
+
+  high.innerHTML = highItems.length
+    ? '<div class="block"><div class="block-title">💛 建议关怀的班级（关怀率≥15%）</div>' + highItems.join('') + '</div>'
+    : '<div class="block"><div class="block-title">💛 建议关怀的班级</div><div class="empty"><div class="empty-icon">✅</div>暂无高关怀率班级，继续保持关注！</div></div>';
+  mod.innerHTML = modItems.length
+    ? '<div class="block"><div class="block-title">💙 建议适度关注的班级（关注率≥20%）</div>' + modItems.join('') + '</div>'
+    : '';
+}
+
+// ===== 初始化 =====
+async function init() {
+  document.getElementById('total-badge').textContent = '加载中…';
+  var records = await loadRecords();
+  document.getElementById('total-badge').textContent = '共 ' + records.length + ' 条';
+  populateFilters(records);
+  renderOverview(records);
+  renderAnalysis(records);
+  renderRecords();
+  renderConcern();
+
+  // 响应式：窗口变化时重绘图表
+  window.addEventListener('resize', function() {
+    var r2 = getRecords();
+    renderOverview(r2);
+    renderAnalysis(r2);
+  });
+}
+
+// 读取配置获取学校列表，兜底用记录数据
+var CONFIG_KEY = 'mh_school_config';
+var DEFAULT_CONFIG = {
+  schools: [
+    { city: '杭州', name: '第一小学', grades: [
+      { name: '一年级', classes: ['1班','2班','3班','4班'] },
+      { name: '二年级', classes: ['1班','2班','3班','4班'] },
+      { name: '三年级', classes: ['1班','2班','3班','4班'] },
+      { name: '四年级', classes: ['1班','2班','3班','4班'] },
+      { name: '五年级', classes: ['1班','2班','3班','4班'] },
+      { name: '六年级', classes: ['1班','2班','3班','4班'] }
+    ]},
+    { city: '杭州', name: '第二中学', grades: [
+      { name: '初一', classes: ['1班','2班','3班','4班','5班'] },
+      { name: '初二', classes: ['1班','2班','3班','4班','5班'] },
+      { name: '初三', classes: ['1班','2班','3班','4班','5班'] }
+    ]},
+    { city: '宁波', name: '第三完全中学', grades: [
+      { name: '高一', classes: ['1班','2班','3班','4班','5班'] },
+      { name: '高二', classes: ['1班','2班','3班','4班','5班'] },
+      { name: '高三', classes: ['1班','2班','3班','4班','5班'] }
+    ]}
+  ]
+};
+
+function getSchoolConfig() {
+  try {
+    var raw = localStorage.getItem(CONFIG_KEY);
+    if (!raw) return DEFAULT_CONFIG;
+    var cfg = JSON.parse(raw);
+    return cfg.schools && cfg.schools.length ? cfg : DEFAULT_CONFIG;
+  } catch(e) { return DEFAULT_CONFIG; }
+}
+
+function populateFilters(records) {
+  // 从配置中读取学校列表（而非仅从记录数据）
+  var schoolCfg = getSchoolConfig();
+  var schoolsFromCfg = schoolCfg.schools.map(function(s){ return s; });
+  var schoolNamesFromCfg = schoolCfg.schools.map(function(s){ return s.name; });
+  var schoolsFromData = [...new Set(records.map(function(r){ return r.school||'未知学校'; }))].sort();
+  // 合并：优先用配置的，未配置的追加到末尾
+  var schools = schoolNamesFromCfg.concat(schoolsFromData.filter(function(s){ return !schoolNamesFromCfg.includes(s); }));
+
+  // 城市列表：从配置+数据中合并
+  var citiesFromCfg = [...new Set(schoolCfg.schools.map(function(s){ return s.city||''; }))].filter(Boolean).sort();
+  var citiesFromData = [...new Set(records.map(function(r){ return r.city||''; }))].filter(Boolean).sort();
+  var cities = [...new Set(citiesFromCfg.concat(citiesFromData))].sort();
+
+  var grades  = [...new Set(records.map(function(r){ return r.grade; }))].sort();
+  var classes = [...new Set(records.map(function(r){ return r.class; }))].sort();
+
+  // 城市筛选
+  var fCity = document.getElementById('f-city');
+  fCity.innerHTML = '<option value="">全部</option>';
+  cities.forEach(function(c){ fCity.innerHTML += '<option value="'+c+'">'+c+'</option>'; });
+
+  var fCareCity = document.getElementById('f-care-city');
+  fCareCity.innerHTML = '<option value="">全部</option>';
+  cities.forEach(function(c){ fCareCity.innerHTML += '<option value="'+c+'">'+c+'</option>'; });
+
+  var fSchool = document.getElementById('f-school');
+  fSchool.innerHTML = '<option value="">全部</option>';
+  schools.forEach(function(s){ fSchool.innerHTML += '<option value="'+s+'">'+s+'</option>'; });
+
+  var fGrade = document.getElementById('f-grade');
+  fGrade.innerHTML = '<option value="">全部</option>';
+  grades.forEach(function(g){ fGrade.innerHTML += '<option value="'+g+'">'+g+'</option>'; });
+
+  var fClass = document.getElementById('f-class');
+  fClass.innerHTML = '<option value="">全部</option>';
+  classes.forEach(function(c){ fClass.innerHTML += '<option value="'+c+'">'+c+'</option>'; });
+
+  var fCareSchool = document.getElementById('f-care-school');
+  fCareSchool.innerHTML = '<option value="">全部</option>';
+  schools.forEach(function(s){ fCareSchool.innerHTML += '<option value="'+s+'">'+s+'</option>'; });
+
+  var fCareClass = document.getElementById('f-care-class');
+  fCareClass.innerHTML = '<option value="">全部</option>';
+  classes.forEach(function(c){ fCareClass.innerHTML += '<option value="'+c+'">'+c+'</option>'; });
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.nav').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('section-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  var titles = {overview:'📊 数据总览',analysis:'🔍 维度分析',records:'📋 统计记录',concern:'💛 关怀建议'};
+  document.getElementById('tab-title').textContent = titles[name] || name;
+
+  // 切换到维度分析时重绘（因为可能是首次显示）
+  if (name === 'analysis') {
+    var r = getRecords();
+    renderAnalysis(r);
+  }
+}
+
+// ===== 导出CSV =====
+function exportCSV() {
+  var records = getRecords();
+  if (!records.length) { alert('暂无数据'); return; }
+  var agg = {};
+  records.forEach(function(r){
+    var key = (r.city||'') + '|' + (r.school||'未知学校') + '|' + (r.class||'未知');
+    if (!agg[key]) agg[key] = [];
+    agg[key].push(r);
+  });
+  var headers = ['城市','学校','班级','人次','平均分','良好+正常','需关注','建议关怀'];
+  var rows = Object.keys(agg).sort().map(function(key){
+    var parts = key.split('|');
+    var cityName  = parts[0] || '';
+    var schoolName = parts[1] || '未知学校';
+    var className  = parts[2] || '未知';
+    var rs = agg[key];
+    var avgS = avg(rs.map(function(r){ return r.totalScore||0; }));
+    var good = rs.filter(function(r){ return (r.totalScore||0) >= 26; }).length;
+    var warn = rs.filter(function(r){ var s=r.totalScore||0; return s>=18 && s<26; }).length;
+    var care = rs.filter(function(r){ return (r.totalScore||0) < 18; }).length;
+    return [cityName, schoolName, className, rs.length, avgS, good+'人('+(good/rs.length*100).toFixed(0)+'%)', warn+'人', care+'人'].join(',');
+  });
+  var csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  downloadBlob(csv, '心理评估班级统计_'+todayStr()+'.csv', 'text/csv;charset=utf-8');
+}
+
+// ===== 导出报告（HTML）=====
+function exportReport() {
+  var records = getRecords();
+  if (!records.length) { alert('暂无数据'); return; }
+  var agg = {};
+  records.forEach(function(r){
+    var key = r.class||'未知';
+    if (!agg[key]) agg[key] = [];
+    agg[key].push(r);
+  });
+
+  var rows = Object.keys(agg).sort().map(function(key) {
+    var rs = agg[key];
+    var avgS = avg(rs.map(function(r){ return r.totalScore||0; }));
+    var good = rs.filter(function(r){ return (r.totalScore||0) >= 26; }).length;
+    var warn = rs.filter(function(r){ var s=r.totalScore||0; return s>=18 && s<26; }).length;
+    var care = rs.filter(function(r){ return (r.totalScore||0) < 18; }).length;
+    var sc = avgS >= 26 ? '#10B981' : avgS >= 18 ? '#F59E0B' : '#EF4444';
+    return '<tr><td>'+key+'</td><td>'+rs.length+'</td><td style="color:'+sc+';font-weight:700">'+avgS+'</td>'
+      +'<td>'+good+'</td><td>'+warn+'</td><td>'+care+'</td></tr>';
+  }).join('');
+
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>心理健康评估班级报告</title>'
+    +'<style>body{font-family:-apple-system,sans-serif;padding:32px;max-width:900px;margin:0 auto;color:#1E1B4B}'
+    +'h1{border-bottom:2px solid #6C63FF;padding-bottom:12px;font-size:20px}'
+    +'table{width:100%;border-collapse:collapse;margin-top:16px}'
+    +'th,td{padding:10px 14px;border:1px solid #E5E7EB;text-align:left;font-size:13px}'
+    +'th{background:#F8FAFF;font-weight:600;color:#9CA3AF}'
+    +'.banner{background:#FEF9C3;border:1px solid #FDE047;border-radius:8px;padding:12px;font-size:13px;color:#713F12;margin-bottom:20px}'
+    +'.footer{margin-top:40px;font-size:12px;color:#9CA3AF;text-align:center}'
+    +'</style></head><body>'
+    +'<h1>🌱 心理健康评估 · 班级整体报告</h1>'
+    +'<div class="banner">⚠️ 本报告仅供教育参考，严禁用于任何商业目的或对学生个体的评价。</div>'
+    +'<p>生成时间：'+new Date().toLocaleString('zh')+'　　参与总人次：'+records.length+'</p>'
+    +'<table><thead><tr><th>班级</th><th>人次</th><th>平均分</th><th>良好+正常</th><th>需关注</th><th>建议关怀</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<div class="footer">🔒 本报告为脱敏聚合数据，不含任何个人可识别信息 | 心灵成长伙伴</div>'
+    +'</body></html>';
+  downloadBlob(html, '心理健康班级报告_'+todayStr()+'.html', 'text/html;charset=utf-8');
+}
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+
+function downloadBlob(content, filename, mime) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = filename;
+  a.click();
+}
+
+// 注入演示数据（仅在无数据时）
+(function() {
+  var existing = getRecords();
+  if (existing.length > 0) { init(); return; }
+
+  var grades = ['小学低','小学高','初中','高中'];
+  var classes = ['1班','2班','3班'];
+  var genders = ['男','女'];
+  var now = Date.now();
+  var records = [];
+
+  function genTotal() {
+    var r = Math.random();
+    if (r < 0.60) return Math.floor(Math.random()*10)+26;
+    if (r < 0.85) return Math.floor(Math.random()*7)+19;
+    if (r < 0.95) return Math.floor(Math.random()*5)+13;
+    return Math.floor(Math.random()*6)+6;
+  }
+
+  for (var i = 0; i < 80; i++) {
+    var totalScore = genTotal();
+    var dimScores = {};
+    DIMS.forEach(function(d) {
+      var base = Math.round(totalScore / 6);
+      var jitter = Math.floor(Math.random()*3) - 1;
+      dimScores[d] = Math.max(1, Math.min(5, base + jitter));
+    });
+    var level;
+    if (totalScore >= 34) level = '状态良好';
+    else if (totalScore >= 26) level = '状态正常';
+    else if (totalScore >= 18) level = '需要关注';
+    else level = '建议关怀';
+
+    var grade = grades[Math.floor(Math.random()*grades.length)];
+    var clsName = grade + classes[Math.floor(Math.random()*classes.length)];
+    var gender = genders[Math.floor(Math.random()*genders.length)];
+    var dayOffset = Math.floor(Math.random()*14)*86400000;
+
+    records.push({
+      id: now - i*5000,
+      grade: grade,
+      class: clsName,
+      gender: gender,
+      time: new Date(now - dayOffset - Math.random()*3600000*3).toISOString(),
+      totalScore: totalScore,
+      dimScores: dimScores,
+      level: level
+    });
+  }
+
+  localStorage.setItem('mh_records', JSON.stringify(records));
+  waitForSupabase(function() { init(); });
+})();
+</script>
+<!-- Supabase 云端支持 -->
+<script src="supabase-config.js"></script>
+</body>
+</html>

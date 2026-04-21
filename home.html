@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心灵成长伙伴 - 心理健康评估</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f0f4ff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .container { text-align: center; max-width: 900px; width: 100%; }
+
+  .logo { font-size: 80px; margin-bottom: 12px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .title { font-size: 28px; color: #333; font-weight: 600; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #888; margin-bottom: 40px; }
+
+  /* 两大入口卡片 */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 4px 20px rgba(100, 120, 200, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .card-student::before { background: linear-gradient(90deg, #7c9cf5, #a78bfa); }
+  .card-admin::before { background: linear-gradient(90deg, #f59e6b, #f472b6); }
+
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(100, 120, 200, 0.18); }
+
+  .card-icon { font-size: 56px; margin-bottom: 16px; }
+  .card-title { font-size: 20px; font-weight: 600; color: #333; margin-bottom: 8px; }
+  .card-desc { font-size: 13px; color: #888; line-height: 1.6; margin-bottom: 20px; }
+  .card-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .card-student .card-tag { background: #eef0ff; color: #6b7ff5; }
+  .card-admin .card-tag { background: #fff0f7; color: #e06b9f; }
+
+  /* 合规提示 */
+  .compliance {
+    margin-top: 40px;
+    padding: 16px 24px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e8edff;
+    font-size: 12px;
+    color: #999;
+    line-height: 1.7;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .compliance strong { color: #666; }
+
+  /* 底部统计 */
+  .stats {
+    margin-top: 32px;
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; color: #6b7ff5; }
+  .stat-label { font-size: 12px; color: #aaa; margin-top: 2px; }
+
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: 1fr; }
+    .title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="logo">🌱</div>
+  <div class="title">心灵成长伙伴</div>
+  <div class="subtitle">中小学生心理健康评估 · 匿名 · 免费</div>
+
+  <!-- 两大入口 -->
+  <div class="cards">
+    <!-- 学生入口 -->
+    <a class="card card-student" href="index.html">
+      <div class="card-icon">🎒</div>
+      <div class="card-title">我要参与评估</div>
+      <div class="card-desc">同学们，点击这里参与心理健康评估。<br>随机10题，大约需要3分钟。<br>完全匿名，结果只有你自己知道。</div>
+      <span class="card-tag">面向学生</span>
+    </a>
+
+    <!-- 教师入口 -->
+    <a class="card card-admin" href="admin.html">
+      <div class="card-icon">📊</div>
+      <div class="card-title">教师管理看板</div>
+      <div class="card-desc">查看班级整体评估数据、关注趋势、<br>导出班级报告。<br>完全匿名，保护学生隐私。</div>
+      <span class="card-tag">面向教师/管理员</span>
+    </a>
+  </div>
+
+  <!-- 配置入口 -->
+  <div style="margin-top:20px;text-align:center">
+    <a href="config.html" style="font-size:13px;color:#999;text-decoration:none">⚙️ 学校配置管理</a>
+  </div>
+
+  <!-- 合规说明 -->
+  <div class="compliance">
+    <strong>隐私保护说明</strong>：本评估完全匿名，不收集姓名等个人身份信息。<br>
+    数据仅用于班级心理健康趋势分析，<strong>不</strong>用于保险核保、理赔或任何商业用途。<br>
+    数据存储于本地浏览器，可随时清除。© 2026 心灵成长伙伴
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var records = JSON.parse(localStorage.getItem('mh_records') || '[]');
+  var total = records.length;
+  var avgScore = total > 0 ? (records.reduce(function(s, r) { return s + (r.totalScore||0); }, 0) / total).toFixed(1) : '—';
+  var html = '<div class="stats">';
+  html += '<div class="stat"><div class="stat-num">' + total + '</div><div class="stat-label">已完成评估</div></div>';
+  html += '<div class="stat"><div class="stat-num">' + avgScore + '</div><div class="stat-label">平均得分</div></div>';
+  if (total > 0) {
+    var rate = ((records.filter(function(r) { return (r.totalScore||0) >= 25; }).length / total) * 100).toFixed(0);
+    html += '<div class="stat"><div class="stat-num">' + rate + '%</div><div class="stat-label">状态良好比例</div></div>';
+  }
+  html += '</div>';
+  document.querySelector('.container').insertAdjacentHTML('beforeend', html);
+})();
+</script>
+</body>
+</html>
